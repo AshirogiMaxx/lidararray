@@ -1,0 +1,18 @@
+{
+  "kind": "pcb",
+  "name": "VL53L9CX ESP32-P4 HUB75 Development Board",
+  "source": "lidar_dev.kicad_pcb",
+  "qty": 5,
+  "options": {
+    "layers": 4,
+    "thickness_mm": 1.6,
+    "color": "black",
+    "finish": "enig",
+    "copper_oz": 1
+  },
+  "features": {
+    "width_mm": 116.0,
+    "height_mm": 84.0,
+    "min_drill_mm": 0.24
+  }
+}
