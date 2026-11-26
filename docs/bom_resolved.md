@@ -1,8 +1,12 @@
 # Resolved BOM & Hardware Architecture — `lidar_dev`
 
 ## 1. Power Budget & Noise Isolation Summary
-- **HUB75 54×42 RGB Matrix Panel (external via J5 + J4 switched 5 V output):**
-  - Unconstrained 2,268 RGB pixels can exceed 30–60 A @ 5 V; onboard `SY8368AQQC` 28 V → 5.0 V synchronous buck supplies up to **8 A continuous (40 W)** from `20 V` USB-PD (`HUSB238_002DD`, I²C `0x08`), OR up to **12 A** via the auxiliary `5 V` `XT30PW-M` input (`J3`).
+- **HUB75 RGB Matrix Panel Interface (external via J5 + J4/J7 switched 5 V output):**
+  - Supports both **standard 5-wire binary `ABCDE` panels** AND **`7262` (`DP7262`/`FM7262`) serial-row `P3` `64×64` (`1/32` scan) / `1/16`-scan panels** that tie `HUB75` Pin 12 (`ADDR_D`) or Pin 8 (`ADDR_E`) directly to `GND`:
+    - `J5` uses a standard IEC 60603-13 keyed shrouded `2×8` box header (`DC3-16P`) for 1:1 IDC-16 ribbon cables.
+    - `R53` & `R54` (`10 kΩ` pull-downs on `HUB_D_3V3` and `HUB_E_3V3`) hold `ADDR_D` and `ADDR_E` at `0 V` during MCU reset/boot; `R55` & `R56` (`220 Ω` `0603` series current-limiting resistors) + `JP1` & `JP2` (`D_SEL` / `E_SEL` 3-way factory-bridged solder jumpers) protect `U18`/`U17` (`< 20 mA`) out of the box with no jumper modification required, while allowing optional cut/grounding per panel type.
+  - Unconstrained RGB pixels can exceed 30–60 A @ 5 V; onboard `SY8368AQQC` 28 V → 5.0 V synchronous buck supplies up to **8 A continuous (40 W)** from `20 V` USB-PD (`HUSB238_002DD`, I²C `0x08`), OR up to **12 A** via the auxiliary `5 V` `XT30PW-M` input (`J3`).
+  - Switched `+5V_PANEL` output is provided simultaneously on **`J4` (`XT30PW-M`)** and **`J7` (`5.08 mm` 2-pole screw terminal block)** so stock panel `VH-4P`-to-wire/spade power leads connect directly without crimping.
   - High-side `INA226AIDGSR` (I²C `0x40`) with `5 mΩ` 2512 shunt (`R_SHUNT`) measures real-time panel current and bus voltage (`Alert` routed to ESP32-P4) so firmware dynamically caps panel PWM brightness to match the active power source (including standard `5 V / 3 A` USB-C).
   - MCU-controlled P-MOSFET (`AO4407A`) high-side load switch (`PANEL_PWR_EN`) completely disconnects the LED panel in standby/boot until rails stabilize.
 - **ESP32-P4X Digital Subsystem (~400–600 mA @ 3.3 V):**
@@ -41,6 +45,9 @@
 | L2, L3 | 2.2 µH 3A Shielded Inductors (`+3V3` & `VDD_HP`) | `HTMD-4020-2R2-M` | — | `C54321649` | Extended | SMD 4.0×4.0 mm |
 | J1, J2 | USB-C 16P Receptacles (PD+JTAG & HS OTG) | `TYPE-C-31-M-12` | Korean Hroparts | `C165948` | Extended | USB-C SMD 16P |
 | J3, J4 | Horizontal XT30 Connectors (Aux 5V In & Panel 5V Out) | `XT30PW-M30.G.Y` | Amass | `C431092` | Extended | XT30PW-M Horizontal |
-| J5 | HUB75 16-Pin Shrouded Box Header | `PZ254V-12-16P` | — | `C492425` | Extended | IDC-Header 2×08 P2.54mm |
+| J5 | HUB75 16-Pin Keyed Shrouded Box Header (IEC 60603-13) | `DC3-16P` | — | `C9196` | Extended | IDC-Header 2×08 P2.54mm |
 | J6 | 20-Pin GPIO/UART/I²C Expansion Header | `LAIL-PZ2.54-10PX2-L` | — | `C54950615` | Extended | PinHeader 2×10 P2.54mm |
+| J7 | Panel 5V Switched Screw Terminal Block (Parallel w/ J4) | `WJ500V-5.08-2P` | Kangnex | `C8465` | Extended | TerminalBlock 1×02 P5.08mm |
+| R55, R56 | HUB75 `ADDR_D` / `ADDR_E` Short-Circuit Protection (`220 Ω`) | `0603WAF2200T5E` | UNI-ROYAL | `C22962` | Basic | 0603 (`100 mW`) |
+| JP1, JP2 | 3-Way Solder Jumpers (`D_SEL`, `E_SEL`; 1–2 bridged default) | — (PCB Copper) | — | — | PCB Feature | SolderJumper-3 P1.3mm |
 | SW1, SW2 | Tactile Switches (`RESET`, `BOOT`) | `TS-1187A-B-A-B` | XKB Connection | `C318884` | Basic | SMD 5.1×5.1 mm |

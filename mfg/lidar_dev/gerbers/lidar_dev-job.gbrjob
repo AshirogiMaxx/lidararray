@@ -5,7 +5,7 @@
       "Application": "Pcbnew",
       "Version": "10.0.8"
     },
-    "CreationDate": "2026-11-25T00:02:59-06:00"
+    "CreationDate": "2026-11-26T11:52:07-06:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
@@ -73,7 +73,7 @@
       "FilePolarity": "Positive"
     },
     {
-      "Path": "lidar_dev-F_Silkscreen.gto",
+      "Path": "lidar_dev-B_Silkscreen.gto",
       "FileFunction": "Legend,Top",
       "FilePolarity": "Positive"
     },
