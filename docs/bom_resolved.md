@@ -1,4 +1,4 @@
-# Resolved BOM & Hardware Architecture — `lidar_dev`
+# Resolved BOM & Hardware Architecture — `lidar_dev` (Rev 1.2)
 
 ## 1. Power Budget & Noise Isolation Summary
 - **HUB75 RGB Matrix Panel Interface (external via J5 + J4/J7 switched 5 V output):**
@@ -12,11 +12,12 @@
 - **ESP32-P4X Digital Subsystem (~400–600 mA @ 3.3 V):**
   - `TLV62569DBVR` #1 steps `+5V_SYS` → `+3V3` (2 A synchronous buck).
   - `TLV62569DBVR` #2 steps `+3V3` → `+VDD_HP` (~1.25 V core, dynamically regulated via `ESP32-P4X` `EN_DCDC` & `FB_DCDC` with mandatory v3.0+ `2× 499 kΩ` + `22 pF` feedforward network).
-- **VL53L9CX Isolated Clean Analog/Optical Subsystem (~150 mW typical, pulsed VCSEL):**
-  - Isolated from `+5V_SYS` via `120 Ω @ 100 MHz` ferrite bead (`FB1`) + bulk decoupling into three dedicated low-noise LDOs:
-    - `+3V3_LIDAR` (`LDK130M33R` ultra-low-noise LDO with `10 nF` `BYP` cap) → `AVDD` (`4.7 µF` + `100 nF`), `VBAT_LDD` (`10 µF` + `100 nF`), `VBAT_RX` (`10 µF` + `100 nF`).
-    - `+1V8_LIDAR` (`RT9013-18GB`) → `IOVDD` (`1 µF` + `100 nF`) and sensor-side `1.8 V` level translators.
-    - `+1V2_LIDAR` (`RT9080-12GJ5`, 600 mA) → `DVDD` (`4.7 µF` + `100 nF`).
+- **`STEVAL-VL53L9` Evaluation Board Interface (Optical Center Preserved at `(195.50, 168.00)`):**
+  - Replaces the bare `VL53L9CX` (`U3`) and now-redundant external `1.8 V`/`1.2 V` LDOs & translators (`U10`–`U16`) with direct electrical + mechanical mounting for STMicroelectronics' **`STEVAL-VL53L9`** evaluation board (`25.5 × 30.0 mm` module bay `[182.75..208.25, 153.00..183.00]`, keeping the exact `(195.50, 168.00)` `54×42` landscape sensor center):
+    - **`J8` (`AFC01-S22FCA-00` / `FH12-22S-0.5SH`, 22-pin `0.5 mm` bottom-contact ZIF)** mates 1:1 via the stock 22-pin FFC cable included with `STEVAL-VL53L9`:
+      - Supplies clean, ferrite-isolated **`+3V3_LIDAR`** (`FB1` `120 Ω @ 100 MHz` + `U9` `LDK130M33R` ultra-low-noise LDO + `C44` `10 µF` / `C45` `100 nF` at Pin 22) into `STEVAL-VL53L9`'s onboard `LDK130M28R` (`2.8 V`), `LDK130M18R` (`1.8 V`), and `LDK130M12R` (`1.2 V`) LDOs and `PI4ULS3V204ZBEX` level shifters (factory strapped to `3.3 V` Host I/O via `JP3[1-2]`).
+      - Routes MIPI CSI-2 1-lane (`D0_P/N` on Pins 3/2, `CLK_P/N` on Pins 9/8 via `R35`–`R38` `0 Ω`), `12.000 MHz` `AP_CLK` (`480 MHz SPLL / 40` from `ESP32-P4` via `R39` `22 Ω` on Pin 18), `XSHUT` (Pin 17), `SYNC_IN` (`R40` `10 kΩ` pull-up to `+3V3_LIDAR` on Pin 11 so `PI4ULS3V204` never chatters), `INTR` (`R41` `10 kΩ` pull-up on Pin 12), and `3.3 V` I²C (`R43`/`R44` `4.7 kΩ` pull-ups on Pins 21/20, addressing both `VL53L9CX` at `0x29` and onboard `M24C64` EEPROM at `0x55`/`0x5D`).
+    - **`J9` (`PinSocket 1×08 P2.54mm`)** at `(186.61..204.39, 180.00)` mates mechanically with `STEVAL-VL53L9`'s downward `1×8` male header (`J2`, `Harwin M20-9990845`) with all 8 socket pins isolated (`NC`) to hold the evaluation module parallel above the clear PCB bay with zero signal contention.
 
 ## 2. Verified Active & Connector BOM
 
@@ -24,17 +25,12 @@
 |---|---|---|---|---|---|---|
 | U1 | Dual-core RISC-V MCU (32MB PSRAM, v3.0+) | `ESP32-P4NRW32X` | Espressif Systems | `C9900284243` | Extended (Consign/Preorder) | QFN-104 (10×10 mm) |
 | U2 | 16 MB QSPI NOR Flash | `W25Q128JVSIQ` | Winbond Elec | `C97521` | Basic | SOIC-8-208mil |
-| U3 | 3D dToF 54×42 Zone LiDAR Sensor (Bare OLGA) | `VL53L9CXV0VE/1` | STMicroelectronics | — (Tier-1 / Consign) | DNP/Consign | OLGA-42 (12.83×6.10×4.64 mm) |
 | U4 | USB-C PD 3.0 Sink Controller (I²C `0x08`) | `HUSB238_002DD` | Hynetek | `C7471904` | Extended | DFN-10-1EP (3×3 mm) |
 | U5 | 28V → 5.0V 8A Synchronous Buck | `SY8368AQQC` | Silergy Corp | `C207642` | Extended | QFN-12 (3×3 mm custom) |
 | U6 | +5V → +3.3V 2A Synchronous Buck | `TLV62569DBVR` | Texas Instruments | `C141836` | Extended | SOT-23-5 |
 | U7 | +3.3V → +VDD_HP Core Buck (v3.0+ DCDC) | `TLV62569DBVR` | Texas Instruments | `C141836` | Extended | SOT-23-5 |
 | U8 | Panel Current/Power Monitor (I²C `0x40`) | `INA226AIDGSR` | Texas Instruments | `C49851` | Extended | VSSOP-10 (MSOP-10) |
-| U9 | +3.3V Ultra-Low-Noise LiDAR LDO (`AVDD/VBAT`) | `LDK130M33R` | STMicroelectronics | `C2969807` | Extended | SOT-23-5 |
-| U10 | +1.8V Low-Noise LiDAR LDO (`IOVDD`) | `RT9013-18GB` | Richtek | `C22435116` | Extended | SOT-23-5 |
-| U11 | +1.2V 600mA Low-Noise LiDAR LDO (`DVDD`) | `RT9080-12GJ5` | Richtek | `C23380884` | Extended | SOT-23-5 |
-| U12 | LiDAR I²C/I3C 1.8V↔3.3V Level Translator | `PCA9306DCUR` | Texas Instruments | `C33196` | Extended | VSSOP-8 (2.3×2 mm) |
-| U13–U16 | LiDAR Control/Clock 1.8V↔3.3V Translators (`XSHUT`, `SYNC_IN`, `AP_CLK`, `INTR`) | `74LVC1T45W6-7` | Diodes Incorporated | `C168856` | Extended | SOT-23-6 |
+| U9 | +3.3V Ultra-Low-Noise LiDAR Feed LDO (`+3V3_LIDAR`) | `LDK130M33R` | STMicroelectronics | `C2969807` | Extended | SOT-23-5 |
 | U17, U18 | HUB75 3.3V→5.0V Octal CMOS Buffers (14 ch) | `SN74HCT245PWR` | Texas Instruments | `C6779` | Extended | TSSOP-20 |
 | U19, U20 | USB 2.0 ESD Protection | `USBLC6-2SC6` | STMicroelectronics | `C2827654` | Extended | SOT-23-6 |
 | Q1, Q2, Q3 | -30V -12A P-MOSFETs (PD Gate, Aux 5V Gate, Panel Switch) | `AO4407A` | Alpha & Omega | `C2841482` | Extended | SOIC-8 |
@@ -48,6 +44,9 @@
 | J5 | HUB75 16-Pin Keyed Shrouded Box Header (IEC 60603-13) | `DC3-16P` | — | `C9196` | Extended | IDC-Header 2×08 P2.54mm |
 | J6 | 20-Pin GPIO/UART/I²C Expansion Header | `LAIL-PZ2.54-10PX2-L` | — | `C54950615` | Extended | PinHeader 2×10 P2.54mm |
 | J7 | Panel 5V Switched Screw Terminal Block (Parallel w/ J4) | `WJ500V-5.08-2P` | Kangnex | `C8465` | Extended | TerminalBlock 1×02 P5.08mm |
+| J8 | `STEVAL-VL53L9` 22-Pin `0.5 mm` Bottom-Contact CSI-2 ZIF | `AFC01-S22FCA-00` | Jushuo (`FH12-22S-0.5SH` eq.) | `C262668` | Extended | FFC/FPC 1×22 P0.50mm Horiz |
+| J9 | `STEVAL-VL53L9` `J2` Mechanical Support Socket (`1×8`, `NC`) | `2.54-1*8P` | — | `C27438` | Extended | PinSocket 1×08 P2.54mm Vert |
+| — (Ext.) | External 3D dToF LiDAR Evaluation Module (plugs into `J8`+`J9`) | `STEVAL-VL53L9` | STMicroelectronics | — (User Supplied) | External Module | `25.5 × 30.0 mm` Eval PCB |
 | R55, R56 | HUB75 `ADDR_D` / `ADDR_E` Short-Circuit Protection (`220 Ω`) | `0603WAF2200T5E` | UNI-ROYAL | `C22962` | Basic | 0603 (`100 mW`) |
 | JP1, JP2 | 3-Way Solder Jumpers (`D_SEL`, `E_SEL`; 1–2 bridged default) | — (PCB Copper) | — | — | PCB Feature | SolderJumper-3 P1.3mm |
 | SW1, SW2 | Tactile Switches (`RESET`, `BOOT`) | `TS-1187A-B-A-B` | XKB Connection | `C318884` | Basic | SMD 5.1×5.1 mm |
